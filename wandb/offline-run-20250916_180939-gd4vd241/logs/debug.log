@@ -19,3 +19,5 @@ config: {'architecture': 'VAE', 'latent_dim': 128, 'learning_rate': 0.0001, 'bat
 2025-09-16 18:09:39,366 INFO    MainThread:283868 [wandb_run.py:_redirect():2423] Wrapping output streams.
 2025-09-16 18:09:39,366 INFO    MainThread:283868 [wandb_run.py:_redirect():2446] Redirects installed.
 2025-09-16 18:09:39,367 INFO    MainThread:283868 [wandb_init.py:init():1049] run started, returning control to user process
+2025-09-16 18:14:45,719 INFO    wandb-AsyncioManager-main:283868 [service_client.py:_forward_responses():84] Reached EOF.
+2025-09-16 18:14:45,719 INFO    wandb-AsyncioManager-main:283868 [mailbox.py:close():137] Closing mailbox, abandoning 0 handles.

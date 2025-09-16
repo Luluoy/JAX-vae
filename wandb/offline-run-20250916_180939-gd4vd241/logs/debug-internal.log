@@ -6,3 +6,7 @@
 {"time":"2025-09-16T18:09:39.332907171+08:00","level":"INFO","msg":"writer: started","stream_id":"gd4vd241"}
 {"time":"2025-09-16T18:09:39.332927521+08:00","level":"INFO","msg":"handler: started","stream_id":"gd4vd241"}
 {"time":"2025-09-16T18:09:39.333182984+08:00","level":"WARN","msg":"runupserter: server does not expand metric globs but the x_server_side_expand_glob_metrics setting is set; ignoring"}
+{"time":"2025-09-16T18:14:45.719823738+08:00","level":"INFO","msg":"stream: closing","id":"gd4vd241"}
+{"time":"2025-09-16T18:14:45.719941431+08:00","level":"INFO","msg":"handler: closed","stream_id":"gd4vd241"}
+{"time":"2025-09-16T18:14:45.719970008+08:00","level":"INFO","msg":"sender: closed","stream_id":"gd4vd241"}
+{"time":"2025-09-16T18:14:45.71998122+08:00","level":"INFO","msg":"stream: closed","id":"gd4vd241"}
