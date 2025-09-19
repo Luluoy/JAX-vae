@@ -9,7 +9,8 @@ class Reporter(ABC):
 
 class wandbReporter(Reporter):
     def __init__(self, project_config, now=None) -> None:
-        if now == None:
+        self.now = now
+        if self.now == None:
             self.now = datetime.now()
         wandb.init(project="JAX-vae", 
             name=f'vae-run-{self.now.strftime("%Y-%m-%d %H:%M:%S")}',

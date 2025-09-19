@@ -111,9 +111,22 @@ class VAE(nnx.Module):
                             latent_dim=self.latent_dim,
                             rngs=rng_key)
 
-    def from_pretrained_model(self, model_path):
-        
-        pass
+    @classmethod
+    def from_pretrained(cls, model_path,
+                        random_key,
+                        in_channels: int=3,
+                        latent_dim: int=128,
+                        hidden_dims: list=None):
+        abstract_model = cls(random_key, in_channels, latent_dim, hidden_dims)
+        graphdef, abstract_state = nnx.split(abstract_model)
+
+        import orbax.checkpoint as ocp
+        import numpy as np
+        checkpointer = ocp.StandardCheckpointer()
+        state_restored = checkpointer.restore(model_path, abstract_state)
+        model = nnx.merge(graphdef, state_restored)
+
+        return model
 
     def encode(self, x:jax.Array, train:bool) -> jax.Array:
         """

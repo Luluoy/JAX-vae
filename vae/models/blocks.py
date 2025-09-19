@@ -1,5 +1,6 @@
 from flax import nnx
 import jax.numpy as jnp
+import jax
 
 class Mld(nnx.Module):
     def __init__(self, input_channels: int, coefficient:float, output_channels: int, rngs=None):
@@ -8,7 +9,7 @@ class Mld(nnx.Module):
         self.linear_1 = nnx.Linear(input_channels, int(input_channels/coefficient), rngs=rngs)
         self.linear_2 = nnx.Linear(int(input_channels/coefficient),output_channels, rngs=rngs)
     def __call__(self, x):
-        return self.linear_2(nnx.gelu(self.linear_1(x)))
+        return nnx.gelu(self.linear_2(nnx.gelu(self.linear_1(x))))
 
 class EncoderBlock(nnx.Module):
     def __init__(self, input_features: int, output_features: int, *, rngs: nnx.Rngs):
@@ -66,18 +67,12 @@ class DecoderBlock(nnx.Module):
 
 class finalLayerBlock(nnx.Module):
     def __init__(self, features: int, *, rngs: nnx.Rngs):
-        self.conv_transpose_1 = nnx.ConvTranspose(features,
+        self.conv_transpose = nnx.ConvTranspose(features,
                                             features,
                                             kernel_size=(3, 3),
                                             strides=(2, 2),
                                             rngs=rngs)
-        self.bn_1 = nnx.BatchNorm(features, use_running_average=True, rngs=rngs)
-        self.conv_transpose_2 = nnx.ConvTranspose(features,
-                                            features,
-                                            kernel_size=(3, 3),
-                                            strides=(2, 2),
-                                            rngs=rngs)
-        self.bn_2 = nnx.BatchNorm(features, use_running_average=True, rngs=rngs)
+        self.bn = nnx.BatchNorm(features, use_running_average=True, rngs=rngs)
         self.conv = nnx.Conv(in_features= features,
                             out_features= 3,
                             kernel_size= (3, 3),
@@ -86,19 +81,18 @@ class finalLayerBlock(nnx.Module):
                             rngs=rngs)
 
     def __call__(self, x, train):
-        return nnx.tanh(self.conv(
-            self.bn_2(nnx.gelu(
-            self.conv_transpose_2(
-                self.bn_1(nnx.gelu(
-                    self.conv_transpose_1(x)),use_running_average=not train))),
-                    use_running_average=not train)
-        ))
+        return nnx.sigmoid(self.conv(
+                self.bn(nnx.gelu(
+                    self.conv_transpose(x)),use_running_average=not train)))
 
 class Decoder(nnx.Module):
     def __init__(self, hidden_dims, latent_dim, rngs: nnx.Rngs):
         hidden_dims.reverse()
         r_hidden_dims = hidden_dims
         self.mld_input = Mld(latent_dim, 0.5, latent_dim*4, rngs=rngs)
+        self.first_block = DecoderBlock(input_features=latent_dim,
+                                    output_features=r_hidden_dims[0],
+                                    rngs=rngs)
         self.blocks = [DecoderBlock(input_features=r_hidden_dims[i],
                                     output_features=r_hidden_dims[i+1],
                                     rngs=rngs)
@@ -108,6 +102,8 @@ class Decoder(nnx.Module):
     def __call__(self, x, train: bool):
         x = self.mld_input(x)
         x = jnp.reshape(x, (x.shape[0], 2, 2, -1))
+        x = self.first_block(x, train)
+
         for block in self.blocks:
-            x = block(x, train)        
+            x = block(x, train)
         return self.final_layer(x, train)
